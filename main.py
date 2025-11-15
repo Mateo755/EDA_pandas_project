@@ -1,6 +1,8 @@
 # IMPORTS
 import duckdb
 import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
 
 PATH_PATTERN_USA_NAMES_FILES= "data/names/*.txt"
 
@@ -37,20 +39,71 @@ print(f"ZADANIE_3 - Liczba unikalnych imion żenskich: {num_unique_female_names}
 # ZADANIE 4
 def names_popularity(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
-    df['Sex-total_births'] = df.groupby(['Year','Sex'])['Number'].transform('sum')
-    df['Frequency'] = df['Number'] / df['Sex-total_births']
+    # Suma urodzeń w poszczególnych latach z podziałem na płeć
+    births_per_year_by_sex = df.groupby(['Year','Sex'])['Number'].transform('sum')
 
-    df['Male_frequency'] = (df['Number'] / df['Sex-total_births']) \
-    .where(df['Sex'].eq('M'), 0.0)
+    df['Male_frequency'] = (df['Number'] / births_per_year_by_sex).where(df['Sex'].eq('M'), 0.0)
 
-    df['Female_frequency'] = (df['Number'] / df['Sex-total_births']) \
-    .where(df['Sex'].eq('F'), 0.0)
+    df['Female_frequency'] = (df['Number'] / births_per_year_by_sex).where(df['Sex'].eq('F'), 0.0)
     
-    df.drop(columns=['Sex-total_births', 'Frequency'], inplace=True)
-
     return df
 
 
 df = names_popularity(df)
 print(df)
 
+
+def births_stats(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy()
+    # Suma urodzeń w poszczególnych latach
+    births_per_year = df.groupby('Year')['Number'].sum().sort_index()
+    # Suma urodzeń w poszczególnych latach z podziałem na płeć
+    births_per_year_by_sex = df.groupby(['Year','Sex'])['Number'].sum().unstack('Sex').sort_index()
+
+    # Zabezpieczenie przed dzieleniem przez zero, odfiltrowanie lat bez którejś płci
+    births_per_year_by_sex = births_per_year_by_sex[(births_per_year_by_sex['F'] > 0) & (births_per_year_by_sex['M'] > 0)]
+
+    ratio = births_per_year_by_sex ['F'] / births_per_year_by_sex ['M']
+    delta = (births_per_year_by_sex['F'] - births_per_year_by_sex['M']).abs() / (births_per_year_by_sex['F'] + births_per_year_by_sex['M'])
+
+    year_min = delta.idxmin()
+    year_max = delta.idxmax()
+    ratio_min = ratio.loc[year_min]
+    ratio_max = ratio.loc[year_max]
+
+    # --- Wykres ---
+    fig, ax = plt.subplots(2, 1, figsize=(10, 6), sharex=True)
+
+    # Liczba urodzeń w danym roku (wykres na górze)
+    ax[0].plot(births_per_year.index, births_per_year.values, label='total_births', color='blue')
+    ax[0].set_title('Liczba urodzeń w USA (1880-2020)')
+    ax[0].set_ylabel('Liczba urodzeń')
+    ax[0].grid()
+
+
+    # Stosunek liczby narodzin dziewczynek do liczby narodzin chłopców w każdym roku (wykres na dole)   
+    ax[1].plot(ratio.index, ratio.values, label='births_ratio_girls/boys', color='orange')
+    ax[1].set_title('Stosunek liczby narodzin dziewczynek do liczby narodzin chłopców (1880-2020)')
+    ax[1].set_xlabel('Rok')
+    ax[1].set_ylabel('F/M Ratio')
+    ax[1].grid()
+
+    ax[1].axhline(y=1.0, color='green', linestyle='--', label=f'F/M = 1.0')
+
+    plt.scatter([year_min, year_max], [ratio_min, ratio_max])
+    plt.annotate(
+        f"MIN RATIO {ratio_min:.2f}\nROK: {year_min}",
+        xy=(year_min, ratio_min), xytext=(10, 15), textcoords='offset points',
+        arrowprops=dict(arrowstyle='->', lw=1)
+    )
+
+    plt.annotate(
+    f"MAX RATIO {ratio_max:.2f}\nROK: {year_max}",
+    xy=(year_max, ratio_max), xytext=(40, -17), textcoords='offset points',
+    arrowprops=dict(arrowstyle='->', lw=1)
+    )
+
+    plt.tight_layout()
+    plt.show()
+
+births_stats(df)
