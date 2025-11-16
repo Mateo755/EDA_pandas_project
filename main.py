@@ -3,6 +3,7 @@ import duckdb
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
 
 PATH_PATTERN_USA_NAMES_FILES= "data/names/*.txt"
 
@@ -48,12 +49,13 @@ def names_popularity(df: pd.DataFrame) -> pd.DataFrame:
     
     return df
 
-
+# ZADANIE 4 - Wywołanie funkcji
 df = names_popularity(df)
 print(df)
 
 
-def births_stats(df: pd.DataFrame) -> pd.DataFrame:
+# ZADANIE 5
+def births_stats(df: pd.DataFrame) -> None:
     df = df.copy()
     # Suma urodzeń w poszczególnych latach
     births_per_year = df.groupby('Year')['Number'].sum().sort_index()
@@ -106,4 +108,70 @@ def births_stats(df: pd.DataFrame) -> pd.DataFrame:
     plt.tight_layout()
     plt.show()
 
+# ZADANIE 5 - Wywołanie funkcji
 births_stats(df)
+
+# ZADANIE 6
+def popular_names(df: pd.DataFrame, num_names: int = 5) -> pd.Index:
+    df = df.copy()
+    #  Wybieranie top N imion (najpopularniejszych) dla każdej płci na podstawie średniej częstotliwości występowania
+    top_male_names = df.query("Sex == 'M' ").groupby(['Name'])['Male_frequency'].mean().nlargest(num_names)
+    top_female_names = df.query("Sex == 'F' ").groupby(['Name'])['Female_frequency'].mean().nlargest(num_names)
+    top_names = top_female_names.add(top_male_names, fill_value=0).nlargest(num_names)
+    
+    return top_male_names.index, top_female_names.index, top_names.index
+
+# ZADANIE 6 - Wywołanie funkcji
+top_m, top_f, _ = popular_names(df, num_names=1000)
+print(f"ZADANIE_6 - Top 1000 imion męskich:\n{top_m}\n")
+print(f"ZADANIE_6 - Top 1000 imion żeńskich:\n{top_f}\n")
+#print(f"ZADANIE_6 - Top 1000 imion łącznie:\n{top}\n") 
+
+# ZADANIE 7
+def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_name: str, start_year: int) -> None:
+    df = df.copy()
+    years = df.loc[df['Year'] >= start_year, 'Year'].unique()
+    
+    female_name_occur_over_time = df.query(
+                            "Name == @female_name and Sex == 'F' and Year >= @start_year"
+                            )['Number'].to_list()
+    
+    male_name_occur_over_time = df.query(
+                            "Name == @male_name and Sex == 'M' and Year >= @start_year"
+                            )['Number'].to_list()
+
+    male_name_popularity_over_time = df[(df['Sex']=='M') & (df['Name']== male_name) & (df['Year'] >= start_year)]['Male_frequency'].tolist()
+    female_name_popularity_over_time = df[(df['Sex']=='F') & (df['Name']== female_name) & (df['Year'] >= start_year)]['Female_frequency'].tolist()
+
+    fig, axL = plt.subplots(figsize=(12, 6))
+    axR = axL.twinx()
+
+    # plots: liczby (lewa Y)
+    l1, = axL.plot(years, female_name_occur_over_time, label=f"Liczba: {female_name}")
+    l2, = axL.plot(years, male_name_occur_over_time,  label=f"Liczba: {male_name}")
+
+    # plots: popularność (prawa Y)
+    l3, = axR.plot(years, female_name_popularity_over_time, label=f"Popularność: {female_name}", linestyle='--')
+    l4, = axR.plot(years, male_name_popularity_over_time,   label=f"Popularność: {male_name}", linestyle='--')
+
+    axL.set_title("Liczba nadań (lewa oś) i popularność (prawa oś)")
+    axL.set_xlabel("Rok")
+    axL.set_ylabel("Liczba nadań")
+    axL.xaxis.set_minor_locator(mticker.MultipleLocator(1))
+    axL.grid(which='minor', axis='x', linestyle=':', alpha=0.3)
+    
+    axR.yaxis.set_major_formatter(mticker.PercentFormatter(1.0))  
+    axR.set_ylabel('Udział w urodzeniach danej płci (%)')
+
+    # legenda łączona z obu osi
+    lines = [l1, l2, l3, l4]
+    labels = [ln.get_label() for ln in lines]
+    axL.legend(lines, labels, loc='center left')
+
+    plt.tight_layout()
+    plt.grid()
+    plt.show()
+
+# ZADANIE 7 - Wywołanie funkcji
+specific_top_name_stats_over_time(df, top_m[1], top_f[0], start_year=2000)
+
