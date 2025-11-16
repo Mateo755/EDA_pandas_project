@@ -4,6 +4,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
+from typing import Optional
 
 PATH_PATTERN_USA_NAMES_FILES= "data/names/*.txt"
 
@@ -109,7 +110,7 @@ def births_stats(df: pd.DataFrame) -> None:
     plt.show()
 
 # ZADANIE 5 - Wywołanie funkcji
-births_stats(df)
+#births_stats(df)
 
 # ZADANIE 6
 def popular_names(df: pd.DataFrame, num_names: int = 5) -> pd.Index:
@@ -128,7 +129,7 @@ print(f"ZADANIE_6 - Top 1000 imion żeńskich:\n{top_f}\n")
 #print(f"ZADANIE_6 - Top 1000 imion łącznie:\n{top}\n") 
 
 # ZADANIE 7
-def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_name: str, start_year: int) -> None:
+def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_name: str, start_year: int, years_to_mark: Optional[list] = None) -> None:
     df = df.copy()
     years = df.loc[df['Year'] >= start_year, 'Year'].unique()
     
@@ -168,10 +169,39 @@ def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_n
     labels = [ln.get_label() for ln in lines]
     axL.legend(lines, labels, loc='center left')
 
-    plt.tight_layout()
+    if years_to_mark is not None:
+
+        occ_f = df.query(
+                        "Name == @female_name and Sex == 'F' and Year in @years_to_mark "
+                        ).groupby('Year')['Number'].sum()
+        occ_m = df.query(
+                        "Name == @male_name and Sex == 'M' and Year in @years_to_mark "
+                        ).groupby('Year')['Number'].sum()
+        lines = []
+        for yr in years_to_mark:
+            parts = []
+            vf = occ_f.get(yr)
+            vm = occ_m.get(yr)
+            if vf is not None and not np.isnan(vf):
+                parts.append(f"{female_name}: {int(round(vf)):,}".replace(",", " "))
+            else:
+                parts.append(f"{female_name}: —")
+            if vm is not None and not np.isnan(vm):
+                parts.append(f"{male_name}: {int(round(vm)):,}".replace(",", " "))
+            else:
+                parts.append(f"{male_name}: —")
+            lines.append(f"{yr}: " + "      ".join(parts))
+
+
+        plt.tight_layout()                     # najpierw upakuj
+        fig.subplots_adjust(bottom=0.2)       # następnie powiększ dół
+        #fig.text(0.5, 0.02,"Ilość nadań w innych latach", ha='center', va='top', fontsize=10)
+        fig.text(0.5, 0.02, "\n".join(lines), ha='center', va='bottom', fontsize=10)
+    
     plt.grid()
     plt.show()
 
 # ZADANIE 7 - Wywołanie funkcji
-specific_top_name_stats_over_time(df, top_m[1], top_f[0], start_year=2000)
+years_to_highlight = [1934, 1980, 2024]
+specific_top_name_stats_over_time(df, top_m[1], top_f[0], start_year=2000, years_to_mark=years_to_highlight)
 
