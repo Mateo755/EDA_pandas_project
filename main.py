@@ -113,11 +113,16 @@ def births_stats(df: pd.DataFrame) -> None:
 #births_stats(df)
 
 # ZADANIE 6
-def popular_names(df: pd.DataFrame, num_names: int = 5) -> pd.Index:
+def popular_names(df: pd.DataFrame, num_names: int = 5, year_start: int = None) -> pd.Index:
     df = df.copy()
+
+    if year_start is None:
+        years = np.sort(df['Year'].unique())
+        year_start = years[0]
+
     #  Wybieranie top N imion (najpopularniejszych) dla każdej płci na podstawie średniej częstotliwości występowania
-    top_male_names = df.query("Sex == 'M' ").groupby(['Name'])['Male_frequency'].mean().nlargest(num_names)
-    top_female_names = df.query("Sex == 'F' ").groupby(['Name'])['Female_frequency'].mean().nlargest(num_names)
+    top_male_names = df.query("Sex == 'M' and Year >= @year_start").groupby(['Name'])['Male_frequency'].mean().nlargest(num_names)
+    top_female_names = df.query("Sex == 'F' and Year >= @year_start").groupby(['Name'])['Female_frequency'].mean().nlargest(num_names)
     top_names = top_female_names.add(top_male_names, fill_value=0).nlargest(num_names)
     
     return top_male_names.index, top_female_names.index, top_names.index
@@ -129,8 +134,14 @@ print(f"ZADANIE_6 - Top 1000 imion żeńskich:\n{top_f}\n")
 #print(f"ZADANIE_6 - Top 1000 imion łącznie:\n{top}\n") 
 
 # ZADANIE 7
-def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_name: str, start_year: int, years_to_mark: Optional[list] = None) -> None:
+def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_name: str, start_year: int = None, years_to_mark: Optional[list] = None) -> None:
     df = df.copy()
+
+    if start_year is None:
+        years = np.sort(df['Year'].unique())
+        start_year = years[0]
+
+
     years = df.loc[df['Year'] >= start_year, 'Year'].unique()
     
     female_name_occur_over_time = df.query(
@@ -152,8 +163,18 @@ def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_n
     l2, = axL.plot(years, male_name_occur_over_time,  label=f"Liczba: {male_name}")
 
     # plots: popularność (prawa Y)
-    l3, = axR.plot(years, female_name_popularity_over_time, label=f"Popularność: {female_name}", linestyle='--')
-    l4, = axR.plot(years, male_name_popularity_over_time,   label=f"Popularność: {male_name}", linestyle='--')
+    l3, = axR.plot(
+        years,
+        female_name_popularity_over_time,
+        label=f"Popularność: {female_name}",
+        linestyle='--'
+    )
+    l4, = axR.plot(
+        years,
+        male_name_popularity_over_time,
+        label=f"Popularność: {male_name}",
+        linestyle='--'
+    )
 
     axL.set_title("Liczba nadań (lewa oś) i popularność (prawa oś)")
     axL.set_xlabel("Rok")
@@ -165,45 +186,106 @@ def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_n
     axR.set_ylabel('Udział w urodzeniach danej płci (%)')
 
     # legenda łączona z obu osi
-    lines = [l1, l2, l3, l4]
-    labels = [ln.get_label() for ln in lines]
-    axL.legend(lines, labels, loc='center left')
+    lines_for_legend = [l1, l2, l3, l4]
+    labels_for_legend = [ln.get_label() for ln in lines_for_legend]
+    axL.legend(lines_for_legend, labels_for_legend, loc='center left')
 
     if years_to_mark is not None:
 
         occ_f = df.query(
-                        "Name == @female_name and Sex == 'F' and Year in @years_to_mark "
-                        ).groupby('Year')['Number'].sum()
+            "Name == @female_name and Sex == 'F' and Year in @years_to_mark"
+        ).groupby('Year')['Number'].sum()
+
         occ_m = df.query(
-                        "Name == @male_name and Sex == 'M' and Year in @years_to_mark "
-                        ).groupby('Year')['Number'].sum()
+            "Name == @male_name and Sex == 'M' and Year in @years_to_mark"
+        ).groupby('Year')['Number'].sum()
+
         lines = []
+
         for yr in years_to_mark:
             parts = []
+
             vf = occ_f.get(yr)
             vm = occ_m.get(yr)
+
+            # pionowa linia w tle
+            axL.axvline(x=yr, linestyle=":", alpha=0.5, linewidth=1, zorder=0)
+
+            # punkty scatter (trochę wyżej w z-order niż linie)
             if vf is not None and not np.isnan(vf):
-                parts.append(f"{female_name}: {int(round(vf)):,}".replace(",", " "))
+                axL.scatter(yr, vf, color='green', zorder=3)
+                vf_str = f"{int(round(vf)):,}".replace(",", " ")
+                parts.append(f"{female_name}: {vf_str}")
             else:
+                vf_str = "—"
                 parts.append(f"{female_name}: —")
+
             if vm is not None and not np.isnan(vm):
-                parts.append(f"{male_name}: {int(round(vm)):,}".replace(",", " "))
+                axL.scatter(yr, vm, color='green', marker='s', zorder=3)
+                vm_str = f"{int(round(vm)):,}".replace(",", " ")
+                parts.append(f"{male_name}: {vm_str}")
             else:
+                vm_str = "—"
                 parts.append(f"{male_name}: —")
+
+            numeric_values = [
+                v for v in (vf, vm)
+                if v is not None and not np.isnan(v)
+            ]
+            if numeric_values:
+                y_anchor = max(numeric_values)
+            else:
+                y_anchor = 0
+
+            annotation_text = (
+                f"{yr}\n"
+                f"{female_name}: {vf_str}\n"
+                f"{male_name}: {vm_str}"
+            )
+
+            axL.annotate(
+                annotation_text,
+                xy=(yr, y_anchor),
+                xytext=(0, 45),
+                textcoords="offset points",
+                ha="center",
+                va="bottom",
+                fontsize=8,
+                bbox=dict(boxstyle="round,pad=0.2",
+                          facecolor="white",
+                          alpha=0.6),
+                arrowprops=dict(
+                    arrowstyle="-|>",
+                    lw=0.5,
+                    alpha=0.6
+                ),
+                zorder=4
+            )
+
+            # linia tekstowa na dół wykresu
             lines.append(f"{yr}: " + "      ".join(parts))
 
-
-        plt.tight_layout()                     # najpierw upakuj
-        fig.subplots_adjust(bottom=0.2)       # następnie powiększ dół
-        #fig.text(0.5, 0.02,"Ilość nadań w innych latach", ha='center', va='top', fontsize=10)
-        fig.text(0.5, 0.02, "\n".join(lines), ha='center', va='bottom', fontsize=10)
+        plt.tight_layout()
+        fig.subplots_adjust(bottom=0.25)
+        fig.text(
+            0.5,
+            0.02,
+            "\n".join(lines),
+            ha='center',
+            va='bottom',
+            fontsize=10
+        )
     
     plt.grid()
     plt.show()
 
 # ZADANIE 7 - Wywołanie funkcji
 years_to_highlight = [1934, 1980, 2024]
-#specific_top_name_stats_over_time(df, top_m[1], top_f[0], start_year=2000, years_to_mark=years_to_highlight)
+top_m_2000r, _, _ = popular_names(df, 1000, 2000)
+
+#print(top_m_2000r)
+
+#specific_top_name_stats_over_time(df, top_m_2000r[1], top_f[0], years_to_mark=years_to_highlight)
 
 # ZADANIE 8
 def top_names_over_time(df: pd.DataFrame, top_m_name: pd.Index, top_f_name: pd.Index) -> None:
@@ -359,8 +441,81 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
 
 # ZADANIE 9 - Wywołanie funkcji
 print("\nZADANIE_9 - Analiza liter końcowych imion męskich:")
-#last_name_letter_distribution(df, gender='M', years_for_analysis=[1900, 1975, 2024]) 
+#last_name_letter_distribution(df, gender='M', years_for_analysis=[1900, 1975, 2024])
+# print("\nZADANIE_9 - Tak prawdą jest że w obserwowanym okresie rozkład ostatnich liter imion męskich 
+# uległ istotnej zmianie. Zmiany dotyczą wielu liter jednocześnie i są rzędu wielokrotności wartości z 1900 roku, więc nie można ich tłumaczyć przypadkowymi wahanianiami.) 
 
-def male_female_names_analysis(df: pd.DataFrame, top_m_names: pd.Index, top_f_names: pd.Index) -> None:
+def male_female_names_analysis(df: pd.DataFrame, top_m_names: pd.Index, top_f_names: pd.Index, yr_compartment: list) -> None:
     df = df.copy()
+    
+    common_names = sorted(top_m_names.intersection(top_f_names))
+    df_filtered = df[df['Name'].isin(common_names)]
+
+    pivot = df_filtered.pivot_table(index=['Year', 'Name'], 
+                                 columns='Sex', 
+                                 values='Number', aggfunc='sum', 
+                                 fill_value=0).rename(columns={'F': 'F_num', 'M': 'M_num'})  
+    #pivot.columns = pivot.columns.droplevel(0)  # Usunięcie poziomu 'sum'
+    per_year = pivot.reset_index().rename_axis(columns=None)  # Reset indeksu kolumn
+
+    # Statystyki na przestrzeni lat
+    per_year['Total'] = per_year['F_num'] + per_year['M_num']
+    per_year['w_m'] = per_year['M_num'] / per_year['Total']
+    per_year['w_f'] = per_year['F_num'] / per_year['Total']
+
+    # Statystyki w zależności od podanych przedziałów czasowych
+    early = (per_year[per_year['Year'] <= yr_compartment[0]]
+             .groupby('Name')[['M_num','F_num']].sum())
+    
+    late  = (per_year[per_year['Year'] >= yr_compartment[1]]
+            .groupby('Name')[['M_num','F_num']].sum())
+    
+    early['Total'] = early.sum(axis=1)
+    late['Total']  = late.sum(axis=1)
+
+    valid = early.index.intersection(late.index)
+
+    scores = pd.DataFrame(index=valid)
+    scores['w_m_early'] = early.loc[valid, 'M_num']  / early.loc[valid, 'Total']
+    scores['w_f_early'] = early.loc[valid, 'F_num']  / early.loc[valid, 'Total']
+    scores['w_m_late']  = late.loc[valid,  'M_num']  / late.loc[valid,  'Total']
+    scores['w_f_late']  = late.loc[valid,  'F_num']  / late.loc[valid,  'Total']
+
+
+    # M→F: było męskie (w_m≈1), teraz żeńskie (w_f=1)
+    scores['score_M_to_F'] = 0.5 * (scores['w_m_early'] + scores['w_f_late'])
+    # F→M: było żeńskie (w_f=1), teraz męskie (w_m=1)
+    scores['score_F_to_M'] = 0.5 * (scores['w_f_early'] + scores['w_m_late'])
+
+    name_M_to_F = scores['score_M_to_F'].idxmax()
+    name_F_to_M = scores['score_F_to_M'].idxmax()
+
+    print("Imię M→F:", name_M_to_F,)
+        
+    print("Imię F→M:", name_F_to_M,)
+
+    # --- 4) wykres trendu konotacji (w_m) dla obu imion w całym okresie ---
+    sel = per_year[per_year['Name'].isin([name_M_to_F, name_F_to_M])].copy()
+
+    fig, axes = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
+    for ax, name in zip(axes, [name_M_to_F, name_F_to_M]):
+        t = sel[sel['Name']==name].sort_values('Year')
+        ax.plot(t['Year'], t['w_m'], label=f"{name} - w_m = M/(M+F)")
+        ax.axhline(0.5, linestyle='--', linewidth=1, label="Granica neutralności")  # granica neutralności
+        ax.set_title(f"{name}: zmiana konotacji (0 — czysto żeńskie, 1 — czysto męskie)")
+        ax.set_ylabel("w_m")
+        ax.legend(loc='best')
+        ax.grid()
+
+    axes[-1].set_xlabel("Rok")
+    plt.tight_layout()
+    plt.show()
+        
+
+    #print(common_names)
+    #print(valid)
+
+# ZADANIE 10 - Wywołanie funkcji
+print("\nZADANIE_10 - Analiza imion używanych przez obie płcie w różnych okresach czasu:")
+#male_female_names_analysis(df, top_m, top_f, yr_compartment=[1920, 2000])
 
