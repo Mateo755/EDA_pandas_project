@@ -7,9 +7,10 @@ import matplotlib.ticker as mticker
 from typing import Optional
 
 PATH_PATTERN_USA_NAMES_FILES= "data/names/*.txt"
+PATH_PL_NAMES_DB = "data/names_pl_2000-24.sqlite"
 
 # ZADANIE 1
-def data_import(path_pattern=PATH_PATTERN_USA_NAMES_FILES):
+def usa_names_import(path_pattern=PATH_PATTERN_USA_NAMES_FILES):
     with duckdb.connect(database=":memory:") as con:
         return con.execute(
                 """
@@ -23,7 +24,7 @@ def data_import(path_pattern=PATH_PATTERN_USA_NAMES_FILES):
 
 
 # ZADANIE 1
-df = data_import()
+df = usa_names_import()
 
 df = df.set_axis(['Name', 'Sex', 'Number', 'Year'], axis='columns')
 
@@ -306,19 +307,19 @@ def top_names_over_time(df: pd.DataFrame, top_m_name: pd.Index, top_f_name: pd.I
     #print(top_male_names_ratio)
     # print(top_female_names_ratio)
 
-    years = np.sort(df['Year'].unique())
+    #years = np.sort(df['Year'].unique())
 
-    # Rok największek różnicy w liczbie urodzeń między płciami
-    gap = (top_female_names_over_time - top_male_names_over_time).abs()
+    # różnorodność = udział imion z Top w ogólnej liczbie urodzeń
+    gap = (top_female_names_ratio - top_male_names_ratio).abs()
     year_gap_max = gap.idxmax()
     gap_val = gap.loc[year_gap_max]
 
-    print(f'Zaobserwowany rok z największą różnicą w różnorodności między imionami męskimi a żeńskimi to {year_gap_max} (różnica: {gap_val:,})'.replace(",", " "))
+    print(f'Zaobserwowany rok z największą różnicą w różnorodności między imionami męskimi a żeńskimi to {year_gap_max} (różnica: {gap_val*100:.2f}%)'.replace(",", " "))
 
     # --- Wykres ---
     fig, ax = plt.subplots(figsize=(12, 6))
-    ax.plot(years, top_male_names_ratio.values, label='Mężczyźni: udział imion z Top-1000', color='blue')
-    ax.plot(years, top_female_names_ratio.values, label='Kobiety: udział imion z Top-1000', color='orange')
+    ax.plot(top_male_names_ratio.index, top_male_names_ratio.values, label=f'Mężczyźni: udział imion z Top-{top_m_name.shape[0]}', color='blue')
+    ax.plot(top_female_names_ratio.index, top_female_names_ratio.values, label=f'Kobiety: udział imion z Top-{top_m_name.shape[0]}', color='orange')
 
     ax.set_title('Różnorodność imion w czasie')
     ax.set_xlabel('Rok') 
@@ -327,13 +328,13 @@ def top_names_over_time(df: pd.DataFrame, top_m_name: pd.Index, top_f_name: pd.I
     ax.yaxis.set_major_formatter(mticker.PercentFormatter(1.0))
 
     # Zaznaczenie roku z największą różnicą
-    ax.axvline(x=year_gap_max, color='green', linestyle='--', label=f'Rok największej różnicy: {year_gap_max} (różnica: {gap_val:,})'.replace(",", " "))
+    ax.axvline(x=year_gap_max, color='green', linestyle='--', label=f'Rok największej różnicy: {year_gap_max} (różnica: {gap_val*100:.2f}%)'.replace(",", " "))
     ym, yf = top_male_names_ratio.loc[year_gap_max], top_female_names_ratio.loc[year_gap_max]
     ax.scatter(year_gap_max, ym, color='green')
     ax.scatter(year_gap_max, yf, color='green')
     ax.annotate(f"Rok: {year_gap_max}",
             xy=(year_gap_max, max(yf, ym)),
-            xytext=(10, 15), textcoords='offset points',
+            xytext=(20, 5), textcoords='offset points',
             arrowprops=dict(arrowstyle='->', lw=1), fontsize=9)
 
     ax.legend(loc='best')
@@ -347,7 +348,7 @@ def top_names_over_time(df: pd.DataFrame, top_m_name: pd.Index, top_f_name: pd.I
 # ZADANIE 8 - Wywołanie funkcji
 print(f'\nZADANIE_8: Na przestrzeni ostatnich 144 lat zaobserwowano że różnorodność imion wyraźnie wzrosła, udział nadawanych imion z rankingu Top-1000 systematycznie maleje wraz z upływem czasu.')
 print(f'\nZADANIE_8: Można również zauważyć, że imiona żeńskie zróżnicowały się szybciej niż męskie, więc różnorodność zależy również od płci.\n')
-#top_names_over_time(df, top_m, top_f)
+top_names_over_time(df, top_m, top_f)
 
 
 # ZADANIE 9
@@ -395,9 +396,9 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
     ax[0].set_ylabel('Udział litery w urodzeniach ')
     ax[0].set_xlabel('Ostatnia litera imienia')
     if gender == 'M':
-        ax[0].set_title('Udział ostatnich liter imion męskich w latach 1900, 1975, 2024')
+        ax[0].set_title(f'Udział ostatnich liter imion męskich w latach {" ".join(str(x) for x in years_for_analysis)}')
     else:
-        ax[0].set_title('Udział ostatnich liter imion żeńskich w latach 1900, 1975, 2024')
+        ax[0].set_title(f'Udział ostatnich liter imion żeńskich w latach {" ".join(str(x) for x in years_for_analysis)}')
     ax[0].yaxis.set_major_formatter(mticker.PercentFormatter(1.0))
     ax[0].legend(title='Rok', ncols=3)
     ax[0].margins(x=0.01)
@@ -519,3 +520,44 @@ def male_female_names_analysis(df: pd.DataFrame, top_m_names: pd.Index, top_f_na
 print("\nZADANIE_10 - Analiza imion używanych przez obie płcie w różnych okresach czasu:")
 #male_female_names_analysis(df, top_m, top_f, yr_compartment=[1920, 2000])
 
+# ZADANIE 11
+def pl_names_import(path=PATH_PL_NAMES_DB):
+    with duckdb.connect(database=':memory:') as con:
+
+        con.execute("INSTALL sqlite;")
+        con.execute("LOAD sqlite;")
+        con.execute(f"ATTACH '{path}' AS pl_names (TYPE SQLITE);")
+
+        return con.execute(
+            """
+            SELECT
+                "Rok" AS Year,
+                "Imię" AS Name,
+                'F'    AS Sex,
+                "Liczba" AS Number
+            FROM pl_names.females
+
+            UNION ALL
+
+            SELECT
+                "Rok" AS Year,
+                "Imię" AS Name,
+                'M'    AS Sex,
+                "Liczba" AS Number
+            FROM pl_names.males
+            """
+        ).fetchdf()
+
+# Wczytanie z bazy imion pl
+df_pl = pl_names_import()
+
+# Tworzenie rankingu top 200 imion dla każdej płci
+df_pl = names_popularity(df_pl)
+top200_m_pl, top200_f_pl, _ = popular_names(df_pl, 200)
+
+# print(top200_m_pl)
+# print(top200_f_pl)
+
+top_names_over_time(df_pl, top200_m_pl, top200_f_pl)
+#last_name_letter_distribution(df_pl, gender='M', years_for_analysis=[2000, 2024])
+#last_name_letter_distribution(df_pl, gender='F', years_for_analysis=[2000, 2024])
