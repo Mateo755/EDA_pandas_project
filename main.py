@@ -605,33 +605,88 @@ top_names_over_time(df_pl, top200_m_pl, top200_f_pl)
 print('\n=================================================================')
 
 
-def plot_top_names_for_year(df, year, ax, top_n=500, show_xlabels=False):
-
-    df_year = df.query("Year == @year")
-    top = (df_year.groupby('Name')['Number'].sum()
-                   .sort_values(ascending=False)
-                   .head(top_n))
+def plot_quadruple_comparison(df, year1, year2, top_n_rank=1000, tail_cutoff=40):
+    # Ustawienie 2x2: 2 wiersze (typy wykresów), 2 kolumny (lata)
+    fig, axes = plt.subplots(2, 2, figsize=(18, 12))
+    years = [year1, year2]
     
-    ax.bar(top.index, top.values)
-    ax.set_title(f"Top {top_n} imion w {year} r.")
-    ax.set_ylabel("Liczba nadań")
-    
-    if not show_xlabels:
-        ax.tick_params(axis='x', which='both', bottom=False, labelbottom=False)
-    else:
-        ax.tick_params(axis='x', labelrotation=45)
-        for label in ax.get_xticklabels():
-            label.set_ha('right')
+    # Tytuł główny całej planszy
+    fig.suptitle(f"Porównanie struktury imion: {year1} vs {year2}", fontsize=18, y=0.98)
+
+    # Pętla po latach (kolumnach)
+    for col_idx, year in enumerate(years):
+        
+        # --- PRZYGOTOWANIE DANYCH DLA ROKU ---
+        df_year = df.query("Year == @year")
+        counts_series = df_year.groupby('Name')['Number'].sum().sort_values(ascending=False)
+        
+        # =========================================================
+        # WIERSZ 0: GŁOWA ROZKŁADU (RANKING)
+        # =========================================================
+        ax_head = axes[0, col_idx]
+        top_data = counts_series.head(top_n_rank)
+        ranks_x = range(1, len(top_data) + 1)
+
+        ax_head.fill_between(ranks_x, top_data.values, color='#2ca02c', alpha=0.4)
+        ax_head.plot(ranks_x, top_data.values, color='#2ca02c', lw=2)
+        
+        ax_head.set_title(f"Rok {year}: Top {top_n_rank} imion")
+        ax_head.set_xlabel("Pozycja w rankingu")
+        if col_idx == 0: ax_head.set_ylabel("Liczba nadań") # Opis Y tylko z lewej strony
+        ax_head.grid(True, alpha=0.3)
+
+        # =========================================================
+        # WIERSZ 1: OGON ROZKŁADU (UNIKATY) - ZAAWANSOWANE
+        # =========================================================
+        ax_tail = axes[1, col_idx]
+        tail_data = counts_series[counts_series <= tail_cutoff]
+        
+        # Wykrycie pierwszego słupka (min)
+        first_bar_x = tail_data.min()
+        first_bar_height = (tail_data == first_bar_x).sum()
+        
+        # Histogram
+        bins = np.arange(first_bar_x, tail_cutoff + 2) - 0.5
+        ax_tail.hist(tail_data, bins=bins, color='#1f77b4', edgecolor='black', alpha=0.8)
+        
+        # Oś X: Wymuszenie first_bar_x i skoki
+        xticks = [first_bar_x] + list(range(5, tail_cutoff + 1, 5))
+        ax_tail.set_xticks(xticks)
+        
+        # Headroom (miejsce na ramkę)
+        current_ymax = ax_tail.get_ylim()[1]
+        new_ymax = max(current_ymax, first_bar_height * 1.35)
+        ax_tail.set_ylim(0, new_ymax)
+        
+        # Adnotacja
+        percent_first = (first_bar_height / len(tail_data)) * 100
+        info_text = (
+            f"Liczba zarejestrowancych imion: {first_bar_height}\n"
+        )
+        
+        ax_tail.annotate(info_text,
+                         xy=(first_bar_x, first_bar_height),
+                         xycoords='data',
+                         xytext=(first_bar_x + (tail_cutoff * 0.1), new_ymax * 0.85),
+                         textcoords='data',
+                         arrowprops=dict(facecolor='black', shrink=0.05, width=1, headwidth=4),
+                         fontsize=8,
+                         verticalalignment='top',
+                         bbox=dict(boxstyle="round,pad=0.4", fc="white", ec="red", alpha=1.0))
+
+        ax_tail.set_title(f"Rok {year}: Struktura ogona (nadania {first_bar_x}-{tail_cutoff})")
+        ax_tail.set_xlabel("Liczba nadań")
+        if col_idx == 0: ax_tail.set_ylabel("Liczba unikalnych imion")
+        ax_tail.grid(axis='y', alpha=0.3, linestyle='--')
+
+    plt.tight_layout()
+    plt.subplots_adjust(top=0.92, hspace=0.3, wspace=0.15)
+    plt.show()
+
+# --- URUCHOMIENIE ---
+plot_quadruple_comparison(df_pl, 2000, 2013, top_n_rank=200, tail_cutoff=40)
 
 
-
-fig, axes = plt.subplots(1, 2, figsize=(20, 5), sharey=True)
-
-plot_top_names_for_year(df_pl, 2000, axes[0], top_n=1000, show_xlabels=False)
-plot_top_names_for_year(df_pl, 2013, axes[1], top_n=1000, show_xlabels=False)
-
-plt.tight_layout()
-plt.show()
 
 
 
