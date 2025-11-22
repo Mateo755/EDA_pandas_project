@@ -329,7 +329,7 @@ def top_names_over_time(df: pd.DataFrame, top_m_name: pd.Index, top_f_name: pd.I
     ax.yaxis.set_major_formatter(mticker.PercentFormatter(1.0))
 
     # Zaznaczenie roku z największą różnicą
-    ax.axvline(x=year_gap_max, color='green', linestyle='--', label=f'Rok największej różnicy: {year_gap_max} (różnica: {gap_val*100:.2f}%)'.replace(",", " "))
+    ax.axvline(x=year_gap_max, color='green', linestyle='--', label=f'Rok największej różnicy: {year_gap_max} (różnica: {gap_val*100:.2f}p.p.)'.replace(",", " "))
     ym, yf = top_male_names_ratio.loc[year_gap_max], top_female_names_ratio.loc[year_gap_max]
     ax.scatter(year_gap_max, ym, color='green')
     ax.scatter(year_gap_max, yf, color='green')
@@ -364,26 +364,27 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
 
     total_births = df.groupby(['Year', 'Sex'])['Number'].sum()
 
-    prop = letter_counts / total_births
-    df_letter_distribution = prop.rename('Norm_letter_count').reset_index()
+    normalized = letter_counts / total_births
+    df_letter_distribution = normalized.rename('Norm_letter_count').reset_index()
     ########################
-    df_some_spec_yr = df_letter_distribution.query(" Year in @years_for_analysis and Sex == @gender ")
-    pivot = df_some_spec_yr.pivot_table(index='Last_letter', columns='Year', values='Norm_letter_count') \
-                                        .reindex(columns=years_for_analysis) \
-                                        .fillna(0)          
+    df_whole_period = df_letter_distribution.query(" Sex == @gender ")
+    pivot = df_whole_period.pivot_table(index='Last_letter', columns='Year', values='Norm_letter_count') \
+                                        .fillna(0)
+    #print(pivot)    
+    #print(years_for_analysis)
+    pivot_spec_yrs = pivot.loc[:,years_for_analysis]
     
-    
-    diff = pivot[years_for_analysis[-1]] - pivot[years_for_analysis[0]]
+    diff = pivot_spec_yrs[years_for_analysis[-1]] - pivot_spec_yrs[years_for_analysis[0]]
     letter_inc = diff.idxmax(); inc_val = diff.max()
     letter_dec = diff.idxmin(); dec_val = diff.min()
     top3_letters = diff.abs().nlargest(3).index.tolist()
 
     time_period = f"{years_for_analysis[0]}-{years_for_analysis[-1]}"
 
-    print(f"Największy wzrost udziału ({gender}, {time_period}): litera '{letter_inc}' o {inc_val:.2%}")
-    print(f"Największy spadek udziału ({gender}, {time_period}): litera '{letter_dec}' o {dec_val:.2%}")
+    print(f"Największy wzrost udziału ({gender}, {time_period}): litera '{letter_inc}' o {inc_val:.2}p.p.")
+    print(f"Największy spadek udziału ({gender}, {time_period}): litera '{letter_dec}' o {dec_val:.2}p.p.")
 
-    letters = pivot.index.tolist()
+    letters = pivot_spec_yrs.index.tolist()
     x = np.arange(len(letters))
     width = 0.27
 
@@ -391,7 +392,7 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
 
     bars = []
     for i, y in enumerate(years_for_analysis):
-        bars.append(ax[0].bar(x + (i - (len(years_for_analysis)-1)/2)*width, pivot[y].values, width, label=str(y)))
+        bars.append(ax[0].bar(x + (i - (len(years_for_analysis)-1)/2)*width, pivot_spec_yrs[y].values, width, label=str(y)))
 
     ax[0].set_xticks(x)
     ax[0].set_xticklabels(letters)
@@ -422,23 +423,23 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
     plt.tight_layout()
 
     # # adnotacje dla największego wzrostu/spadku
-    # try:
-    #     xi = letters.index(letter_inc)
-    #     yi = pivot.loc[letter_inc, 2024]
-    #     ax.annotate(f"↑ {letter_inc}: +{inc_val:.1%}", xy=(x[xi], yi),
-    #                 xytext=(0, 12), textcoords='offset points', ha='center',
-    #                 arrowprops=dict(arrowstyle='->', lw=1))
-    # except ValueError:
-    #     pass
+    try:
+        xi = letters.index(letter_inc)
+        yi = pivot_spec_yrs.loc[letter_inc, 2024]
+        ax[0].annotate(f"Most inc {letter_inc}: +{inc_val:.1}p.p.", xy=(x[xi], yi),
+                    xytext=(70, -20), textcoords='offset points', ha='center',
+                    arrowprops=dict(arrowstyle='->', lw=1))
+    except ValueError:
+        pass
 
-    # try:
-    #     xd = letters.index(letter_dec)
-    #     yd = pivot.loc[letter_dec, 2024]
-    #     ax.annotate(f"↓ {letter_dec}: {dec_val:.1%}", xy=(x[xd], yd),
-    #                 xytext=(0, -20), textcoords='offset points', ha='center',
-    #                 arrowprops=dict(arrowstyle='->', lw=1))
-    # except ValueError:
-    #     pass
+    try:
+        xd = letters.index(letter_dec)
+        yd = pivot_spec_yrs.loc[letter_dec, 2024]
+        ax[0].annotate(f"Most dec {letter_dec}: {dec_val:.1}p.p.", xy=(x[xd], yd),
+                    xytext=(50, 20), textcoords='offset points', ha='center',
+                    arrowprops=dict(arrowstyle='->', lw=1))
+    except ValueError:
+        pass
 
     plt.show()
 
