@@ -21,28 +21,8 @@ def usa_names_import(path_pattern=PATH_PATTERN_USA_NAMES_FILES):
                 """,
                 [path_pattern]
             ).fetchdf()
-
-
-# ZADANIE 1
-df = usa_names_import()
-
-df = df.set_axis(['Name', 'Sex', 'Number', 'Year'], axis='columns')
-
-# ZADANIE 2
-num_unique_names = df['Name'].nunique()
-print('=================================================================\n')
-print(f"ZADANIE_2 - Liczba unikalnych imion: {num_unique_names}")
-print('\n=================================================================')
-
-# ZADANIE 3
-num_unique_male_names = df.loc[df['Sex'] == 'M', 'Name'].nunique()
-num_unique_female_names = df.loc[df['Sex'] == 'F', 'Name'].nunique()
-
-print('=================================================================\n')
-print(f"ZADANIE_3 - Liczba unikalnych imion męskich: {num_unique_male_names}")
-print(f"ZADANIE_3 - Liczba unikalnych imion żenskich: {num_unique_female_names}")
-print('\n=================================================================')
-
+    
+#----------------------------------------------------------------------------------------------------------------------------------------------------------------
 # ZADANIE 4
 def names_popularity(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
@@ -55,13 +35,7 @@ def names_popularity(df: pd.DataFrame) -> pd.DataFrame:
     
     return df
 
-# ZADANIE 4 - Wywołanie funkcji
-df = names_popularity(df)
-print('=================================================================\n')
-print(df)
-print('\n=================================================================')
-
-
+#----------------------------------------------------------------------------------------------------------------------------------------------------------------
 # ZADANIE 5
 def births_stats(df: pd.DataFrame) -> None:
     df = df.copy()
@@ -116,9 +90,7 @@ def births_stats(df: pd.DataFrame) -> None:
     plt.tight_layout()
     plt.show()
 
-# ZADANIE 5 - Wywołanie funkcji
-#births_stats(df)
-
+#----------------------------------------------------------------------------------------------------------------------------------------------------------------
 # ZADANIE 6
 def popular_names(df: pd.DataFrame, num_names: int = 5, year_start: int = None) -> pd.Index:
     df = df.copy()
@@ -135,14 +107,7 @@ def popular_names(df: pd.DataFrame, num_names: int = 5, year_start: int = None) 
     
     return top_male_names.index, top_female_names.index, top_names.index
 
-# ZADANIE 6 - Wywołanie funkcji
-top_m, top_f, _ = popular_names(df, num_names=1000)
-print('=================================================================\n')
-print(f"ZADANIE_6 - Top 1000 imion męskich:\n{top_m}\n")
-print(f"ZADANIE_6 - Top 1000 imion żeńskich:\n{top_f}\n")
-#print(f"ZADANIE_6 - Top 1000 imion łącznie:\n{top}\n")
-print('\n=================================================================')
-
+#----------------------------------------------------------------------------------------------------------------------------------------------------------------
 # ZADANIE 7
 def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_name: str, start_year: int = None, years_to_mark: Optional[list] = None) -> None:
     df = df.copy()
@@ -289,14 +254,7 @@ def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_n
     plt.grid()
     plt.show()
 
-# ZADANIE 7 - Wywołanie funkcji
-years_to_highlight = [1934, 1980, 2024]
-top_m_2000r, _, _ = popular_names(df, 1000, 2000)
-
-#print(top_m_2000r)
-
-#specific_top_name_stats_over_time(df, top_m_2000r[1], top_f[0], years_to_mark=years_to_highlight)
-
+#----------------------------------------------------------------------------------------------------------------------------------------------------------------
 # ZADANIE 8
 def top_names_over_time(df: pd.DataFrame, top_m_name: pd.Index, top_f_name: pd.Index) -> None:
     df = df.copy()
@@ -323,7 +281,7 @@ def top_names_over_time(df: pd.DataFrame, top_m_name: pd.Index, top_f_name: pd.I
     year_gap_max = gap.idxmax()
     gap_val = gap.loc[year_gap_max]
 
-    print(f'Zaobserwowany rok z największą różnicą w różnorodności między imionami męskimi a żeńskimi to {year_gap_max} (różnica: {gap_val*100:.2f}%)'.replace(",", " "))
+    print(f'Zaobserwowany rok z największą różnicą w różnorodności między imionami męskimi a żeńskimi to {year_gap_max}r. (różnica: {gap_val*100:.2f} p.p)'.replace(",", " "))
 
     # --- Wykres ---
     fig, ax = plt.subplots(figsize=(12, 6))
@@ -337,7 +295,7 @@ def top_names_over_time(df: pd.DataFrame, top_m_name: pd.Index, top_f_name: pd.I
     ax.yaxis.set_major_formatter(mticker.PercentFormatter(1.0))
 
     # Zaznaczenie roku z największą różnicą
-    ax.axvline(x=year_gap_max, color='green', linestyle='--', label=f'Rok największej różnicy: {year_gap_max} (różnica: {gap_val*100:.2f}p.p.)'.replace(",", " "))
+    ax.axvline(x=year_gap_max, color='green', linestyle='--', label=f'Rok największej różnicy: {year_gap_max} (różnica: {gap_val*100:.2f} p.p.)'.replace(",", " "))
     ym, yf = top_male_names_ratio.loc[year_gap_max], top_female_names_ratio.loc[year_gap_max]
     ax.scatter(year_gap_max, ym, color='green')
     ax.scatter(year_gap_max, yf, color='green')
@@ -352,15 +310,7 @@ def top_names_over_time(df: pd.DataFrame, top_m_name: pd.Index, top_f_name: pd.I
     plt.tight_layout()
     plt.show()
 
-
-
-# ZADANIE 8 - Wywołanie funkcji
-print('=================================================================\n')
-print(f'\nZADANIE_8: Na przestrzeni ostatnich 144 lat zaobserwowano że różnorodność imion wyraźnie wzrosła, udział nadawanych imion z rankingu Top-1000 systematycznie maleje wraz z upływem czasu.')
-print(f'\nZADANIE_8: Można również zauważyć, że imiona żeńskie zróżnicowały się szybciej niż męskie, więc różnorodność zależy również od płci.\n')
-#top_names_over_time(df, top_m, top_f)
-print('=================================================================\n')
-
+#----------------------------------------------------------------------------------------------------------------------------------------------------------------
 # ZADANIE 9
 def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analysis: list) -> None:
     df = df.copy()
@@ -390,8 +340,8 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
 
     time_period = f"{years_for_analysis[0]}-{years_for_analysis[-1]}"
 
-    print(f"Największy wzrost udziału ({gender}, {time_period}): litera '{letter_inc}' o {inc_val:.2}p.p.")
-    print(f"Największy spadek udziału ({gender}, {time_period}): litera '{letter_dec}' o {dec_val:.2}p.p.")
+    print(f"Największy wzrost udziału ({gender}, {time_period}): litera '{letter_inc}' o {inc_val:.2} p.p.")
+    print(f"Największy spadek udziału ({gender}, {time_period}): litera '{letter_dec}' o {dec_val:.2} p.p.")
 
     letters = pivot_spec_yrs.index.tolist()
     x = np.arange(len(letters))
@@ -435,7 +385,7 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
     try:
         xi = letters.index(letter_inc)
         yi = pivot_spec_yrs.loc[letter_inc, 2024]
-        ax[0].annotate(f"Most inc {letter_inc}: +{inc_val:.1}p.p.", xy=(x[xi], yi),
+        ax[0].annotate(f"Most inc {letter_inc}: +{inc_val:.1} p.p.", xy=(x[xi], yi),
                     xytext=(70, -20), textcoords='offset points', ha='center',
                     arrowprops=dict(arrowstyle='->', lw=1))
     except ValueError:
@@ -444,7 +394,7 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
     try:
         xd = letters.index(letter_dec)
         yd = pivot_spec_yrs.loc[letter_dec, 2024]
-        ax[0].annotate(f"Most dec {letter_dec}: {dec_val:.1}p.p.", xy=(x[xd], yd),
+        ax[0].annotate(f"Most dec {letter_dec}: {dec_val:.1} p.p.", xy=(x[xd], yd),
                     xytext=(50, 20), textcoords='offset points', ha='center',
                     arrowprops=dict(arrowstyle='->', lw=1))
     except ValueError:
@@ -452,14 +402,8 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
 
     plt.show()
 
-# ZADANIE 9 - Wywołanie funkcji
-print('=================================================================\n')
-print("\nZADANIE_9 - Analiza liter końcowych imion męskich:")
-last_name_letter_distribution(df, gender='M', years_for_analysis=[1900, 1975, 2024])
-# print("\nZADANIE_9 - Tak prawdą jest że w obserwowanym okresie rozkład ostatnich liter imion męskich 
-# uległ istotnej zmianie. Zmiany dotyczą wielu liter jednocześnie i są rzędu wielokrotności wartości z 1900 roku, więc nie można ich tłumaczyć przypadkowymi wahanianiami.) 
-print('=================================================================\n')
-
+#----------------------------------------------------------------------------------------------------------------------------------------------------------------
+# ZADANIE 10
 def male_female_names_analysis(df: pd.DataFrame, top_m_names: pd.Index, top_f_names: pd.Index, yr_compartment: list) -> None:
     df = df.copy()
     
@@ -509,6 +453,9 @@ def male_female_names_analysis(df: pd.DataFrame, top_m_names: pd.Index, top_f_na
         
     print("Imię F→M:", name_F_to_M,)
 
+    print(f'Imię {name_M_to_F} które kiedyś było męskie teraz jest żeńskie, \
+          a imię {name_F_to_M} które kiedyś było żeńskie teraz jest męskie.')
+
     # --- 4) wykres trendu konotacji (w_m) dla obu imion w całym okresie ---
     sel = per_year[per_year['Name'].isin([name_M_to_F, name_F_to_M])].copy()
 
@@ -530,12 +477,7 @@ def male_female_names_analysis(df: pd.DataFrame, top_m_names: pd.Index, top_f_na
     #print(common_names)
     #print(valid)
 
-# ZADANIE 10 - Wywołanie funkcji
-print("\nZADANIE_10 - Analiza imion używanych przez obie płcie w różnych okresach czasu:")
-print('=================================================================\n')
-#male_female_names_analysis(df, top_m, top_f, yr_compartment=[1920, 2000])
-print('=================================================================\n')
-
+#----------------------------------------------------------------------------------------------------------------------------------------------------------------
 # ZADANIE 11
 def pl_names_import(path=PATH_PL_NAMES_DB):
     with duckdb.connect(database=':memory:') as con:
@@ -564,6 +506,84 @@ def pl_names_import(path=PATH_PL_NAMES_DB):
             """
         ).fetchdf()
 
+
+
+# ZADANIE 1
+# df = usa_names_import()
+
+# df = df.set_axis(['Name', 'Sex', 'Number', 'Year'], axis='columns')
+
+
+# # ZADANIE 2
+# num_unique_names = df['Name'].nunique()
+# print('=================================================================\n')
+# print(f"ZADANIE_2 - Liczba unikalnych imion: {num_unique_names}")
+# print('\n=================================================================')
+
+
+# # ZADANIE 3
+# num_unique_male_names = df.loc[df['Sex'] == 'M', 'Name'].nunique()
+# num_unique_female_names = df.loc[df['Sex'] == 'F', 'Name'].nunique()
+
+# print('=================================================================\n')
+# print(f"ZADANIE_3 - Liczba unikalnych imion męskich: {num_unique_male_names}")
+# print(f"ZADANIE_3 - Liczba unikalnych imion żenskich: {num_unique_female_names}")
+# print('\n=================================================================')
+
+
+# # ZADANIE 4 - Wywołanie funkcji
+# df = names_popularity(df)
+# print('=================================================================\n')
+# print("ZADANIE_4")
+# print(df)
+# print('\n=================================================================')
+
+
+# # ZADANIE 5 - Wywołanie funkcji
+# births_stats(df)
+
+
+# # ZADANIE 6 - Wywołanie funkcji
+# top_m, top_f, _ = popular_names(df, num_names=1000)
+# print('=================================================================\n')
+# print(f"ZADANIE_6 - Top 1000 imion męskich:\n{top_m}\n")
+# print(f"ZADANIE_6 - Top 1000 imion żeńskich:\n{top_f}\n")
+# #print(f"ZADANIE_6 - Top 1000 imion łącznie:\n{top}\n")
+# print('\n=================================================================')
+
+
+# # ZADANIE 7 - Wywołanie funkcji
+# years_to_highlight = [1934, 1980, 2024]
+# top_m_2000r, _, _ = popular_names(df, 1000, 2000)
+
+# #print(top_m_2000r)
+
+# specific_top_name_stats_over_time(df, top_m_2000r[1], top_f[0], years_to_mark=years_to_highlight)
+
+
+# # ZADANIE 8 - Wywołanie funkcji
+# print('=================================================================\n')
+# print(f'ZADANIE_8: Na przestrzeni ostatnich 144 lat zaobserwowano że różnorodność imion wyraźnie wzrosła, udział nadawanych imion z rankingu Top-1000 systematycznie maleje wraz z upływem czasu.')
+# print(f'\nZADANIE_8: Można również zauważyć, że imiona żeńskie zróżnicowały się szybciej niż męskie, więc różnorodność zależy również od płci.\n')
+# top_names_over_time(df, top_m, top_f)
+# print('=================================================================\n')
+
+
+# # ZADANIE 9 - Wywołanie funkcji
+# print('=================================================================\n')
+# print("ZADANIE_9 - Analiza liter końcowych imion męskich:")
+# last_name_letter_distribution(df, gender='M', years_for_analysis=[1900, 1975, 2024])
+# print("\nZADANIE_9 - Tak prawdą jest że w obserwowanym okresie rozkład ostatnich liter imion męskich uległ istotnej zmianie. Zmiany dotyczą wielu liter jednocześnie i są rzędu wielokrotności wartości z 1900 roku, więc nie można ich tłumaczyć przypadkowymi wahanianiami.") 
+# print('=================================================================\n')
+
+
+# # ZADANIE 10 - Wywołanie funkcji
+# print("ZADANIE_10 - Analiza imion używanych przez obie płcie w różnych okresach czasu:")
+# print('=================================================================\n')
+# male_female_names_analysis(df, top_m, top_f, yr_compartment=[1920, 2000])
+# print('=================================================================\n')
+
+print("\nZADANIE_11")
 # Wczytanie z bazy imion pl
 df_pl = pl_names_import()
 
@@ -571,23 +591,78 @@ df_pl = pl_names_import()
 df_pl = names_popularity(df_pl)
 top200_m_pl, top200_f_pl, _ = popular_names(df_pl, 200)
 
+print('=================================================================\n')
+print(f"Top 200 imion męskich:\n")
 print(top200_m_pl)
+print(f"Top 200 imion żeńskich:\n")
 print(top200_f_pl)
+print('\n=================================================================')
 
+print('=================================================================\n')
 top_names_over_time(df_pl, top200_m_pl, top200_f_pl)
-#last_name_letter_distribution(df_pl, gender='M', years_for_analysis=[2000, 2024])
-#last_name_letter_distribution(df_pl, gender='F', years_for_analysis=[2000, 2024])
-df2000 = df_pl.query("Year == 2000")
+# print(f'Obserwacje z pkt. 8 dotyczące trendów w nadawaniu imion w USA są również obserwowalne w Polsce. Na przestrzeni ostatnich 24 lat w Polsce zaobserwowano że różnorodność imion także wzrosła, udział nadawanych imion z rankingu Top-200 systematycznie maleje wraz z upływem czasu.')
+# print(f'\nRównież zauważalne jest, że imiona żeńskie zróżnicowały się szybciej niż męskie.\n')
+print('\n=================================================================')
 
-# suma nadań per imię (jeśli masz wiersze np. po stanach)
-# top = (df2000.groupby('Name')['Number'].sum()
-#                  .sort_values(ascending=False)
-#                 )  # wybierz sensowną liczbę, np. 20
 
-# plt.figure(figsize=(12,6))
-# plt.bar(top.index, top.values)
-# plt.xticks(rotation=45, ha='right')
-# plt.title("Top 20 imion w 2000 r.")
-# plt.ylabel("Liczba nadań")
-# plt.tight_layout()
-# plt.show()
+def plot_top_names_for_year(df, year, ax, top_n=500, show_xlabels=False):
+
+    df_year = df.query("Year == @year")
+    top = (df_year.groupby('Name')['Number'].sum()
+                   .sort_values(ascending=False)
+                   .head(top_n))
+    
+    ax.bar(top.index, top.values)
+    ax.set_title(f"Top {top_n} imion w {year} r.")
+    ax.set_ylabel("Liczba nadań")
+    
+    if not show_xlabels:
+        ax.tick_params(axis='x', which='both', bottom=False, labelbottom=False)
+    else:
+        ax.tick_params(axis='x', labelrotation=45)
+        for label in ax.get_xticklabels():
+            label.set_ha('right')
+
+
+
+fig, axes = plt.subplots(1, 2, figsize=(20, 5), sharey=True)
+
+plot_top_names_for_year(df_pl, 2000, axes[0], top_n=1000, show_xlabels=False)
+plot_top_names_for_year(df_pl, 2013, axes[1], top_n=1000, show_xlabels=False)
+
+plt.tight_layout()
+plt.show()
+
+
+
+
+def min_names_for_year(df, year):
+    df_year = df[df["Year"] == year]
+    counts = df_year.groupby("Name")["Number"].sum()
+    min_val = counts.min()
+    min_names = counts[counts == min_val].index.tolist()
+    return min_val, len(min_names)
+
+for y in [2000, 2013]:
+    min_val, len_min_names = min_names_for_year(df_pl, y)
+    print(f"Rok {y}: najmniejsza liczba nadań = {min_val}")
+    print(f"Ilość imion z tą liczbą nadań: {len_min_names}\n")
+
+
+print('\nZmiana w trendzie wynika nie tylko z zmiany zwyczajów ale także z innego bardzo ważnego czynnika jakim była zmiana w sposobie' \
+' identyfikacji nowych imion. Na histogramie widać że ogon histogramu jest trochę grubszy i dłuższy dla roku 2013. ' \
+'Wyświetlając dla tych obu lat najmniejszą ilość nadawanych imion można zauważyć że dla 2000 roku imiona poniżej 5 nadań nie były rejestrowane !' \
+' W 2013 roku próg ten rejestracji w bazie się zmniejszył do 2. Weryfikując tą zmiane w identyfikacji imion w internecie hipoteza się potwierdziła, ponieważ' \
+' na stronie rządowej gov.pl można znaleźć informacje: "Do roku 2012 imiona z liczbą wystąpień poniżej 5 nie były umieszczane na liście, od 2013 r. granicą tą jest liczba 2."')
+
+
+
+print('=================================================================\n')
+last_name_letter_distribution(df_pl, gender='M', years_for_analysis=[2000, 2024])
+print('\n=================================================================')
+
+
+
+
+
+
