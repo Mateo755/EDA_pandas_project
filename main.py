@@ -121,7 +121,8 @@ def popular_names(df: pd.DataFrame, num_names: int = 5, year_start: int = None) 
         years = np.sort(df['Year'].unique())
         year_start = years[0]
 
-    #  Wybieranie top N imion (najpopularniejszych) dla każdej płci na podstawie średniej częstotliwości występowania
+    # Wybieranie top N imion (najpopularniejszych) dla każdej płci na podstawie średniej częstotliwości występowania
+    # groupby bez Sex bierze 0 frequency dla płci do średniej  
     top_male_names = df.query("Sex == 'M' and Year >= @year_start").groupby(['Name'])['Male_frequency'].mean().nlargest(num_names)
     top_female_names = df.query("Sex == 'F' and Year >= @year_start").groupby(['Name'])['Female_frequency'].mean().nlargest(num_names)
     top_names = top_female_names.add(top_male_names, fill_value=0).nlargest(num_names)
@@ -348,23 +349,24 @@ def top_names_over_time(df: pd.DataFrame, top_m_name: pd.Index, top_f_name: pd.I
 # ZADANIE 8 - Wywołanie funkcji
 print(f'\nZADANIE_8: Na przestrzeni ostatnich 144 lat zaobserwowano że różnorodność imion wyraźnie wzrosła, udział nadawanych imion z rankingu Top-1000 systematycznie maleje wraz z upływem czasu.')
 print(f'\nZADANIE_8: Można również zauważyć, że imiona żeńskie zróżnicowały się szybciej niż męskie, więc różnorodność zależy również od płci.\n')
-top_names_over_time(df, top_m, top_f)
+#top_names_over_time(df, top_m, top_f)
 
-
+# DO POPRAWY
 # ZADANIE 9
 def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analysis: list) -> None:
     df = df.copy()
 
     # Wyodrębnienie ostatniej litery imienia
     df['Last_letter'] = df['Name'].str[-1]
-
+    ##################
     # Grupowanie według ostatniej litery i płci, sumowanie liczby urodzeń
-    df_letter_distribution = df.groupby(['Year','Sex','Last_letter'], as_index=False)['Number'].sum().rename(columns={'Number': 'Letter_count'})
-    total_births_per_year = df.groupby(['Year'])['Number'].transform('sum')
-    df_letter_distribution['total_births'] = df_letter_distribution['Year'].map(total_births_per_year)
-    # Znormalizowanie danych względem całkowitej liczby urodzin w danym roku
-    df_letter_distribution['Norm_letter_count'] = df_letter_distribution['Letter_count'] / df_letter_distribution['total_births']
+    letter_counts = df.groupby(['Year', 'Sex', 'Last_letter'])['Number'].sum()
 
+    total_births = df.groupby(['Year', 'Sex'])['Number'].sum()
+
+    prop = letter_counts / total_births
+    df_letter_distribution = prop.rename('Norm_letter_count').reset_index()
+    ########################
     df_some_spec_yr = df_letter_distribution.query(" Year in @years_for_analysis and Sex == @gender ")
     pivot = df_some_spec_yr.pivot_table(index='Last_letter', columns='Year', values='Norm_letter_count') \
                                         .reindex(columns=years_for_analysis) \
@@ -442,7 +444,7 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
 
 # ZADANIE 9 - Wywołanie funkcji
 print("\nZADANIE_9 - Analiza liter końcowych imion męskich:")
-#last_name_letter_distribution(df, gender='M', years_for_analysis=[1900, 1975, 2024])
+last_name_letter_distribution(df, gender='M', years_for_analysis=[1900, 1975, 2024])
 # print("\nZADANIE_9 - Tak prawdą jest że w obserwowanym okresie rozkład ostatnich liter imion męskich 
 # uległ istotnej zmianie. Zmiany dotyczą wielu liter jednocześnie i są rzędu wielokrotności wartości z 1900 roku, więc nie można ich tłumaczyć przypadkowymi wahanianiami.) 
 
@@ -555,9 +557,23 @@ df_pl = pl_names_import()
 df_pl = names_popularity(df_pl)
 top200_m_pl, top200_f_pl, _ = popular_names(df_pl, 200)
 
-# print(top200_m_pl)
-# print(top200_f_pl)
+print(top200_m_pl)
+print(top200_f_pl)
 
 top_names_over_time(df_pl, top200_m_pl, top200_f_pl)
 #last_name_letter_distribution(df_pl, gender='M', years_for_analysis=[2000, 2024])
 #last_name_letter_distribution(df_pl, gender='F', years_for_analysis=[2000, 2024])
+df2000 = df_pl.query("Year == 2000")
+
+# suma nadań per imię (jeśli masz wiersze np. po stanach)
+# top = (df2000.groupby('Name')['Number'].sum()
+#                  .sort_values(ascending=False)
+#                 )  # wybierz sensowną liczbę, np. 20
+
+# plt.figure(figsize=(12,6))
+# plt.bar(top.index, top.values)
+# plt.xticks(rotation=45, ha='right')
+# plt.title("Top 20 imion w 2000 r.")
+# plt.ylabel("Liczba nadań")
+# plt.tight_layout()
+# plt.show()
