@@ -183,10 +183,9 @@ def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_n
             vf = occ_f.get(yr)
             vm = occ_m.get(yr)
 
-            # pionowa linia w tle
+
             axL.axvline(x=yr, linestyle=":", alpha=0.5, linewidth=1, zorder=0)
 
-            # punkty scatter (trochę wyżej w z-order niż linie)
             if vf is not None and not np.isnan(vf):
                 axL.scatter(yr, vf, color='green', zorder=3)
                 vf_str = f"{int(round(vf)):,}".replace(",", " ")
@@ -237,7 +236,6 @@ def specific_top_name_stats_over_time(df: pd.DataFrame, male_name: str, female_n
                 zorder=4
             )
 
-            # linia tekstowa na dół wykresu
             lines.append(f"{yr}: " + "      ".join(parts))
 
         plt.tight_layout()
@@ -272,7 +270,7 @@ def top_names_over_time(df: pd.DataFrame, top_m_name: pd.Index, top_f_name: pd.I
     top_female_names_ratio = top_female_names_over_time / births_per_year_by_sex.loc[pd.IndexSlice[:, 'F']]
 
     #print(top_male_names_ratio)
-    # print(top_female_names_ratio)
+    #print(top_female_names_ratio)
 
     #years = np.sort(df['Year'].unique())
 
@@ -355,7 +353,7 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
 
     ax[0].set_xticks(x)
     ax[0].set_xticklabels(letters)
-    ax[0].set_ylabel('Udział litery w urodzeniach ')
+    ax[0].set_ylabel('Udział ostatniej litery w nadawanych imionach ')
     ax[0].set_xlabel('Ostatnia litera imienia')
     if gender == 'M':
         ax[0].set_title(f'Udział ostatnich liter imion męskich w latach {" ".join(str(x) for x in years_for_analysis)}')
@@ -371,7 +369,7 @@ def last_name_letter_distribution(df: pd.DataFrame, gender: str, years_for_analy
 
     ax[1].yaxis.set_major_formatter(mticker.PercentFormatter(1.0))
     ax[1].set_xlabel('Rok')
-    ax[1].set_ylabel('Udział w urodzeniach (%)')
+    ax[1].set_ylabel('Udział ostatniej litery w nadawanych imionach')
     ax[1].set_title(f"Przebieg trendu popularności w całym okresie czasu dla 3 liter z największą zmianą")
 
     ax[1].legend()
@@ -441,7 +439,7 @@ def male_female_names_analysis(df: pd.DataFrame, top_m_names: pd.Index, top_f_na
     scores['w_f_late']  = late.loc[valid,  'F_num']  / late.loc[valid,  'Total']
 
 
-    # M→F: było męskie (w_m≈1), teraz żeńskie (w_f=1)
+    # M→F: było męskie (w_m=1), teraz żeńskie (w_f=1)
     scores['score_M_to_F'] = 0.5 * (scores['w_m_early'] + scores['w_f_late'])
     # F→M: było żeńskie (w_f=1), teraz męskie (w_m=1)
     scores['score_F_to_M'] = 0.5 * (scores['w_f_early'] + scores['w_m_late'])
@@ -453,10 +451,9 @@ def male_female_names_analysis(df: pd.DataFrame, top_m_names: pd.Index, top_f_na
         
     print("Imię F→M:", name_F_to_M,)
 
-    print(f'Imię {name_M_to_F} które kiedyś było męskie teraz jest żeńskie, \
-          a imię {name_F_to_M} które kiedyś było żeńskie teraz jest męskie.')
+    print(f'Imię {name_M_to_F} które kiedyś było męskie teraz jest żeńskie, a imię {name_F_to_M} które kiedyś było żeńskie teraz jest męskie.')
 
-    # --- 4) wykres trendu konotacji (w_m) dla obu imion w całym okresie ---
+    # Wykres trendu konotacji (w_m) dla obu imion w całym okresie ---
     sel = per_year[per_year['Name'].isin([name_M_to_F, name_F_to_M])].copy()
 
     fig, axes = plt.subplots(2, 1, figsize=(12, 8), sharex=True)
@@ -507,110 +504,11 @@ def pl_names_import(path=PATH_PL_NAMES_DB):
         ).fetchdf()
 
 
-
-# ZADANIE 1
-# df = usa_names_import()
-
-# df = df.set_axis(['Name', 'Sex', 'Number', 'Year'], axis='columns')
-
-
-# # ZADANIE 2
-# num_unique_names = df['Name'].nunique()
-# print('=================================================================\n')
-# print(f"ZADANIE_2 - Liczba unikalnych imion: {num_unique_names}")
-# print('\n=================================================================')
-
-
-# # ZADANIE 3
-# num_unique_male_names = df.loc[df['Sex'] == 'M', 'Name'].nunique()
-# num_unique_female_names = df.loc[df['Sex'] == 'F', 'Name'].nunique()
-
-# print('=================================================================\n')
-# print(f"ZADANIE_3 - Liczba unikalnych imion męskich: {num_unique_male_names}")
-# print(f"ZADANIE_3 - Liczba unikalnych imion żenskich: {num_unique_female_names}")
-# print('\n=================================================================')
-
-
-# # ZADANIE 4 - Wywołanie funkcji
-# df = names_popularity(df)
-# print('=================================================================\n')
-# print("ZADANIE_4")
-# print(df)
-# print('\n=================================================================')
-
-
-# # ZADANIE 5 - Wywołanie funkcji
-# births_stats(df)
-
-
-# # ZADANIE 6 - Wywołanie funkcji
-# top_m, top_f, _ = popular_names(df, num_names=1000)
-# print('=================================================================\n')
-# print(f"ZADANIE_6 - Top 1000 imion męskich:\n{top_m}\n")
-# print(f"ZADANIE_6 - Top 1000 imion żeńskich:\n{top_f}\n")
-# #print(f"ZADANIE_6 - Top 1000 imion łącznie:\n{top}\n")
-# print('\n=================================================================')
-
-
-# # ZADANIE 7 - Wywołanie funkcji
-# years_to_highlight = [1934, 1980, 2024]
-# top_m_2000r, _, _ = popular_names(df, 1000, 2000)
-
-# #print(top_m_2000r)
-
-# specific_top_name_stats_over_time(df, top_m_2000r[1], top_f[0], years_to_mark=years_to_highlight)
-
-
-# # ZADANIE 8 - Wywołanie funkcji
-# print('=================================================================\n')
-# print(f'ZADANIE_8: Na przestrzeni ostatnich 144 lat zaobserwowano że różnorodność imion wyraźnie wzrosła, udział nadawanych imion z rankingu Top-1000 systematycznie maleje wraz z upływem czasu.')
-# print(f'\nZADANIE_8: Można również zauważyć, że imiona żeńskie zróżnicowały się szybciej niż męskie, więc różnorodność zależy również od płci.\n')
-# top_names_over_time(df, top_m, top_f)
-# print('=================================================================\n')
-
-
-# # ZADANIE 9 - Wywołanie funkcji
-# print('=================================================================\n')
-# print("ZADANIE_9 - Analiza liter końcowych imion męskich:")
-# last_name_letter_distribution(df, gender='M', years_for_analysis=[1900, 1975, 2024])
-# print("\nZADANIE_9 - Tak prawdą jest że w obserwowanym okresie rozkład ostatnich liter imion męskich uległ istotnej zmianie. Zmiany dotyczą wielu liter jednocześnie i są rzędu wielokrotności wartości z 1900 roku, więc nie można ich tłumaczyć przypadkowymi wahanianiami.") 
-# print('=================================================================\n')
-
-
-# # ZADANIE 10 - Wywołanie funkcji
-# print("ZADANIE_10 - Analiza imion używanych przez obie płcie w różnych okresach czasu:")
-# print('=================================================================\n')
-# male_female_names_analysis(df, top_m, top_f, yr_compartment=[1920, 2000])
-# print('=================================================================\n')
-
-print("\nZADANIE_11")
-# Wczytanie z bazy imion pl
-df_pl = pl_names_import()
-
-# Tworzenie rankingu top 200 imion dla każdej płci
-df_pl = names_popularity(df_pl)
-top200_m_pl, top200_f_pl, _ = popular_names(df_pl, 200)
-
-print('=================================================================\n')
-print(f"Top 200 imion męskich:\n")
-print(top200_m_pl)
-print(f"Top 200 imion żeńskich:\n")
-print(top200_f_pl)
-print('\n=================================================================')
-
-print('=================================================================\n')
-top_names_over_time(df_pl, top200_m_pl, top200_f_pl)
-# print(f'Obserwacje z pkt. 8 dotyczące trendów w nadawaniu imion w USA są również obserwowalne w Polsce. Na przestrzeni ostatnich 24 lat w Polsce zaobserwowano że różnorodność imion także wzrosła, udział nadawanych imion z rankingu Top-200 systematycznie maleje wraz z upływem czasu.')
-# print(f'\nRównież zauważalne jest, że imiona żeńskie zróżnicowały się szybciej niż męskie.\n')
-print('\n=================================================================')
-
-
 def plot_quadruple_comparison(df, year1, year2, top_n_rank=1000, tail_cutoff=40):
     # Ustawienie 2x2: 2 wiersze (typy wykresów), 2 kolumny (lata)
     fig, axes = plt.subplots(2, 2, figsize=(18, 12))
     years = [year1, year2]
     
-    # Tytuł główny całej planszy
     fig.suptitle(f"Porównanie struktury imion: {year1} vs {year2}", fontsize=18, y=0.98)
 
     # Pętla po latach (kolumnach)
@@ -621,7 +519,7 @@ def plot_quadruple_comparison(df, year1, year2, top_n_rank=1000, tail_cutoff=40)
         counts_series = df_year.groupby('Name')['Number'].sum().sort_values(ascending=False)
         
         # =========================================================
-        # WIERSZ 0: GŁOWA ROZKŁADU (RANKING)
+        # WIERSZ 0: CIAŁO ROZKŁADU
         # =========================================================
         ax_head = axes[0, col_idx]
         top_data = counts_series.head(top_n_rank)
@@ -636,7 +534,7 @@ def plot_quadruple_comparison(df, year1, year2, top_n_rank=1000, tail_cutoff=40)
         ax_head.grid(True, alpha=0.3)
 
         # =========================================================
-        # WIERSZ 1: OGON ROZKŁADU (UNIKATY) - ZAAWANSOWANE
+        # WIERSZ 1: OGON ROZKŁADU
         # =========================================================
         ax_tail = axes[1, col_idx]
         tail_data = counts_series[counts_series <= tail_cutoff]
@@ -649,17 +547,13 @@ def plot_quadruple_comparison(df, year1, year2, top_n_rank=1000, tail_cutoff=40)
         bins = np.arange(first_bar_x, tail_cutoff + 2) - 0.5
         ax_tail.hist(tail_data, bins=bins, color='#1f77b4', edgecolor='black', alpha=0.8)
         
-        # Oś X: Wymuszenie first_bar_x i skoki
         xticks = [first_bar_x] + list(range(5, tail_cutoff + 1, 5))
         ax_tail.set_xticks(xticks)
         
-        # Headroom (miejsce na ramkę)
         current_ymax = ax_tail.get_ylim()[1]
         new_ymax = max(current_ymax, first_bar_height * 1.35)
         ax_tail.set_ylim(0, new_ymax)
         
-        # Adnotacja
-        percent_first = (first_bar_height / len(tail_data)) * 100
         info_text = (
             f"Liczba zarejestrowancych imion: {first_bar_height}\n"
         )
@@ -683,14 +577,6 @@ def plot_quadruple_comparison(df, year1, year2, top_n_rank=1000, tail_cutoff=40)
     plt.subplots_adjust(top=0.92, hspace=0.3, wspace=0.15)
     plt.show()
 
-# --- URUCHOMIENIE ---
-plot_quadruple_comparison(df_pl, 2000, 2013, top_n_rank=200, tail_cutoff=40)
-
-
-
-
-
-
 def min_names_for_year(df, year):
     df_year = df[df["Year"] == year]
     counts = df_year.groupby("Name")["Number"].sum()
@@ -698,18 +584,123 @@ def min_names_for_year(df, year):
     min_names = counts[counts == min_val].index.tolist()
     return min_val, len(min_names)
 
+
+
+
+##-------------------- POCZĄTEK PROGRAMU ---------------------------------------
+
+
+# ZADANIE 1
+df = usa_names_import()
+
+df = df.set_axis(['Name', 'Sex', 'Number', 'Year'], axis='columns')
+
+
+# # ZADANIE 2
+num_unique_names = df['Name'].nunique()
+print('=================================================================\n')
+print(f"ZADANIE_2 - Liczba unikalnych imion: {num_unique_names}")
+print('\n=================================================================')
+
+
+# # ZADANIE 3
+num_unique_male_names = df.loc[df['Sex'] == 'M', 'Name'].nunique()
+num_unique_female_names = df.loc[df['Sex'] == 'F', 'Name'].nunique()
+
+print('=================================================================\n')
+print(f"ZADANIE_3 - Liczba unikalnych imion męskich: {num_unique_male_names}")
+print(f"ZADANIE_3 - Liczba unikalnych imion żeńskich: {num_unique_female_names}")
+print('\n=================================================================')
+
+
+# # ZADANIE 4 - Wywołanie funkcji
+df = names_popularity(df)
+print('=================================================================\n')
+print("ZADANIE_4")
+print(df)
+print('\n=================================================================')
+
+
+# # ZADANIE 5 - Wywołanie funkcji
+births_stats(df)
+
+
+# # ZADANIE 6 - Wywołanie funkcji
+top_m, top_f, _ = popular_names(df, num_names=1000)
+print('=================================================================\n')
+print(f"ZADANIE_6 - Top 1000 imion męskich:\n{top_m}\n")
+print(f"ZADANIE_6 - Top 1000 imion żeńskich:\n{top_f}\n")
+#print(f"ZADANIE_6 - Top 1000 imion łącznie:\n{top}\n")
+print('\n=================================================================')
+
+
+# # ZADANIE 7 - Wywołanie funkcji
+years_to_highlight = [1934, 1980, 2024]
+top_m_2000r, _, _ = popular_names(df, 1000, 2000)
+
+#print(top_m_2000r)
+
+specific_top_name_stats_over_time(df, top_m_2000r[1], top_f[0], years_to_mark=years_to_highlight)
+
+
+# # ZADANIE 8 - Wywołanie funkcji
+print('=================================================================\n')
+print(f'ZADANIE_8: Na przestrzeni ostatnich 144 lat zaobserwowano że różnorodność imion wyraźnie wzrosła, udział nadawanych imion z rankingu Top-1000 systematycznie maleje wraz z upływem czasu.')
+print(f'\nZADANIE_8: Można również zauważyć, że imiona żeńskie zróżnicowały się szybciej niż męskie, więc różnorodność zależy również od płci.\n')
+top_names_over_time(df, top_m, top_f)
+print('=================================================================\n')
+
+
+# # ZADANIE 9 - Wywołanie funkcji
+print('=================================================================\n')
+print("ZADANIE_9 - Analiza liter końcowych imion męskich:")
+last_name_letter_distribution(df, gender='M', years_for_analysis=[1900, 1975, 2024])
+print("\nZADANIE_9 - Tak prawdą jest że w obserwowanym okresie rozkład ostatnich liter imion męskich uległ istotnej zmianie. Zmiany dotyczą wielu liter jednocześnie i są rzędu wielokrotności wartości z 1900 roku, więc nie można ich tłumaczyć przypadkowymi wahanianiami.") 
+print('=================================================================\n')
+
+
+# # ZADANIE 10 - Wywołanie funkcji
+print("ZADANIE_10 - Analiza imion używanych przez obie płcie w różnych okresach czasu:")
+print('=================================================================\n')
+male_female_names_analysis(df, top_m, top_f, yr_compartment=[1920, 2000])
+print('=================================================================\n')
+
+print("\nZADANIE_11")
+# Wczytanie z bazy imion pl
+df_pl = pl_names_import()
+
+# Tworzenie rankingu top 200 imion dla każdej płci
+df_pl = names_popularity(df_pl)
+top200_m_pl, top200_f_pl, _ = popular_names(df_pl, 200)
+
+print('=================================================================\n')
+print(f"Top 200 imion męskich:\n")
+print(top200_m_pl)
+print(f"\nTop 200 imion żeńskich:\n")
+print(top200_f_pl)
+print('\n=================================================================')
+
+print('=================================================================\n')
+top_names_over_time(df_pl, top200_m_pl, top200_f_pl)
+print(f'Obserwacje z pkt. 8 dotyczące trendów w nadawaniu imion w USA są również obserwowalne w Polsce. Na przestrzeni ostatnich 24 lat w Polsce zaobserwowano że różnorodność imion także wzrosła, udział nadawanych imion z rankingu Top-200 systematycznie maleje wraz z upływem czasu.')
+print(f'\nRównież zauważalne jest, że imiona żeńskie zróżnicowały się szybciej niż męskie.\n')
+print('\n=================================================================')
+
+
 for y in [2000, 2013]:
     min_val, len_min_names = min_names_for_year(df_pl, y)
     print(f"Rok {y}: najmniejsza liczba nadań = {min_val}")
     print(f"Ilość imion z tą liczbą nadań: {len_min_names}\n")
 
 
-print('\nZmiana w trendzie wynika nie tylko z zmiany zwyczajów ale także z innego bardzo ważnego czynnika jakim była zmiana w sposobie' \
+print('\nZmiana w trendzie wynika nie tylko z zmiany zwyczajów, ale także z innego bardzo ważnego czynnika jakim była zmiana w sposobie' \
 ' identyfikacji nowych imion. Na histogramie widać że ogon histogramu jest trochę grubszy i dłuższy dla roku 2013. ' \
-'Wyświetlając dla tych obu lat najmniejszą ilość nadawanych imion można zauważyć że dla 2000 roku imiona poniżej 5 nadań nie były rejestrowane !' \
-' W 2013 roku próg ten rejestracji w bazie się zmniejszył do 2. Weryfikując tą zmiane w identyfikacji imion w internecie hipoteza się potwierdziła, ponieważ' \
+'Wyświetlając dla tych obu lat najmniejszą ilość nadawanych imion można zauważyć, że dla 2000 roku imiona poniżej 5 nadań nie były rejestrowane !' \
+' W 2013 roku próg rejestracji w bazie zmniejszył się do 2. Weryfikując tą zmiane w identyfikacji imion w internecie, hipoteza się potwierdziła, ponieważ' \
 ' na stronie rządowej gov.pl można znaleźć informacje: "Do roku 2012 imiona z liczbą wystąpień poniżej 5 nie były umieszczane na liście, od 2013 r. granicą tą jest liczba 2."')
 
+
+plot_quadruple_comparison(df_pl, 2000, 2013, top_n_rank=200, tail_cutoff=40)
 
 
 print('=================================================================\n')
