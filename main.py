@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 from typing import Optional
 
-PATH_PATTERN_USA_NAMES_FILES= "data/names/*.txt"
+PATH_PATTERN_USA_NAMES_FILES= "data/*.txt"
 PATH_PL_NAMES_DB = "data/names_pl_2000-24.sqlite"
 
 # ZADANIE 1
