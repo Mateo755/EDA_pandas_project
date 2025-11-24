@@ -447,9 +447,9 @@ def male_female_names_analysis(df: pd.DataFrame, top_m_names: pd.Index, top_f_na
     name_M_to_F = scores['score_M_to_F'].idxmax()
     name_F_to_M = scores['score_F_to_M'].idxmax()
 
-    print("Imię M→F:", name_M_to_F,)
+    print("Imię M->F:", name_M_to_F,)
         
-    print("Imię F→M:", name_F_to_M,)
+    print("Imię F->M:", name_F_to_M,)
 
     print(f'Imię {name_M_to_F} które kiedyś było męskie teraz jest żeńskie, a imię {name_F_to_M} które kiedyś było żeńskie teraz jest męskie.')
 
@@ -504,7 +504,7 @@ def pl_names_import(path=PATH_PL_NAMES_DB):
         ).fetchdf()
 
 
-def plot_quadruple_comparison(df, year1, year2, top_n_rank=1000, tail_cutoff=40):
+def plot_comparison(df, year1, year2, top_n_rank=1000, tail_cutoff=40):
     # Ustawienie 2x2: 2 wiersze (typy wykresów), 2 kolumny (lata)
     fig, axes = plt.subplots(2, 2, figsize=(18, 12))
     years = [year1, year2]
@@ -568,7 +568,7 @@ def plot_quadruple_comparison(df, year1, year2, top_n_rank=1000, tail_cutoff=40)
                          verticalalignment='top',
                          bbox=dict(boxstyle="round,pad=0.4", fc="white", ec="red", alpha=1.0))
 
-        ax_tail.set_title(f"Rok {year}: Struktura ogona (nadania {first_bar_x}-{tail_cutoff})")
+        ax_tail.set_title(f"Rok {year}: Struktura rozkładu ogona (nadania {first_bar_x}-{tail_cutoff})")
         ax_tail.set_xlabel("Liczba nadań")
         if col_idx == 0: ax_tail.set_ylabel("Liczba unikalnych imion")
         ax_tail.grid(axis='y', alpha=0.3, linestyle='--')
@@ -700,7 +700,7 @@ print('\nZmiana w trendzie wynika nie tylko z zmiany zwyczajów, ale także z in
 ' na stronie rządowej gov.pl można znaleźć informacje: "Do roku 2012 imiona z liczbą wystąpień poniżej 5 nie były umieszczane na liście, od 2013 r. granicą tą jest liczba 2."')
 
 
-plot_quadruple_comparison(df_pl, 2000, 2013, top_n_rank=200, tail_cutoff=40)
+plot_comparison(df_pl, 2000, 2013, top_n_rank=200, tail_cutoff=40)
 
 
 print('=================================================================\n')
